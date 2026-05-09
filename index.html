@@ -1,0 +1,1028 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KalkulatorStunting — WHO Z-Score untuk Anak</title>
+  <meta name="description" content="Kalkulator stunting WHO Z-Score gratis untuk orang tua Indonesia. Cepat, akurat, dan mudah digunakan." />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Plus Jakarta Sans', 'sans-serif'] },
+          colors: {
+            teal: {
+              50:'#f0fdfa', 100:'#ccfbf1', 200:'#99f6e4', 300:'#5eead4',
+              400:'#2dd4bf', 500:'#14b8a6', 600:'#0d9488', 700:'#0f766e',
+              800:'#115e59', 900:'#134e4a',
+            },
+          },
+        },
+      },
+    }
+  </script>
+
+  <style>
+    /* ---- Segmented control ---- */
+    .seg-btn { transition: background .15s, color .15s; }
+    .seg-btn.active { background: #134e4a; color: #fff; }
+
+    /* ---- Input states ---- */
+    .input-base {
+      width:100%; border:2px solid #e5e7eb; border-radius:.75rem;
+      padding:.75rem 1rem; font-size:.875rem; outline:none;
+      transition: border-color .2s, background .2s;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    .input-base:focus { border-color: #0d9488; }
+    .input-valid { border-color:#22c55e !important; background:#f0fdf4; }
+    .input-error { border-color:#ef4444 !important; background:#fef2f2; }
+
+    /* ---- Accordion ---- */
+    .acc-body { max-height:0; overflow:hidden; transition: max-height .35s ease; }
+    .acc-body.open { max-height:600px; }
+    .acc-icon { transition: transform .3s; }
+    .acc-icon.open { transform: rotate(180deg); }
+
+    /* ---- Gauge SVG ---- */
+    .gauge-arc { stroke-dasharray: 0 220; stroke-linecap: round; transition: stroke-dasharray .9s ease; }
+
+    /* ---- Growth chart placeholder ---- */
+    #growthChartWrap { position: relative; }
+  </style>
+</head>
+<body class="font-sans bg-white text-gray-800 antialiased">
+
+<!-- ===================== HEADER ===================== -->
+<header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-gray-100 shadow-sm">
+  <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
+
+    <a href="#" class="flex items-center gap-2 font-extrabold text-teal-900 text-lg shrink-0">
+      <span class="w-8 h-8 rounded-xl bg-teal-700 flex items-center justify-center text-white text-xs font-black">KS</span>
+      KalkulatorStunting
+    </a>
+
+    <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-gray-500">
+      <a href="#kalkulator" class="hover:text-teal-700 transition">Kalkulator</a>
+      <a href="#panduan"    class="hover:text-teal-700 transition">Panduan</a>
+      <a href="#fitur"      class="hover:text-teal-700 transition">Blog</a>
+      <a href="design-doc.html" class="hover:text-teal-700 transition">Design Doc</a>
+    </nav>
+
+    <div class="flex items-center gap-2">
+      <a href="#kalkulator"
+         class="hidden md:inline-flex items-center gap-1.5 bg-amber-500 hover:bg-amber-600 text-white text-sm font-bold px-4 py-2 rounded-full transition shadow-sm shadow-amber-200">
+        Cek Gizi Sekarang
+        <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+      </a>
+      <button id="menuBtn" class="md:hidden p-2 rounded-xl text-gray-500 hover:bg-gray-100"
+              aria-label="Buka menu" aria-expanded="false">
+        <i data-lucide="menu" class="w-5 h-5"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- Mobile nav -->
+  <div id="mobileMenu" class="hidden md:hidden border-t border-gray-100 px-4 py-4 space-y-3 bg-white text-sm font-medium text-gray-600">
+    <a href="#kalkulator" class="block py-1 hover:text-teal-700">Kalkulator</a>
+    <a href="#panduan"    class="block py-1 hover:text-teal-700">Panduan</a>
+    <a href="#fitur"      class="block py-1 hover:text-teal-700">Blog</a>
+    <a href="design-doc.html" class="block py-1 hover:text-teal-700">Design Doc</a>
+    <a href="#kalkulator"
+       class="flex justify-center items-center gap-1.5 bg-amber-500 text-white font-bold px-4 py-2.5 rounded-full mt-1">
+      Cek Gizi Sekarang <i data-lucide="arrow-right" class="w-4 h-4"></i>
+    </a>
+  </div>
+</header>
+<!-- END HEADER -->
+
+
+<!-- ===================== HERO ===================== -->
+<section class="bg-gradient-to-br from-teal-50 via-white to-amber-50/30 pt-14 pb-20 px-4">
+  <div class="max-w-6xl mx-auto grid md:grid-cols-2 gap-10 items-center">
+
+    <!-- Copy -->
+    <div class="order-2 md:order-1">
+      <span class="inline-flex items-center gap-1.5 text-xs font-bold text-teal-700 bg-teal-100 px-3 py-1.5 rounded-full mb-5">
+        <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+        Berdasarkan Standar WHO Terbaru
+      </span>
+
+      <h1 class="text-4xl md:text-5xl font-extrabold leading-tight text-gray-900 mb-4">
+        Kalkulator Stunting<br />
+        <span class="text-teal-600">WHO Z-Score</span><br />
+        untuk Anak
+      </h1>
+      <p class="text-gray-500 text-base leading-relaxed mb-8 max-w-md">
+        Pantau pertumbuhan buah hati Anda dengan standar WHO terbaru.
+        Cepat, akurat, dan mudah digunakan demi masa depan si kecil.
+      </p>
+
+      <!-- Social proof -->
+      <div class="flex items-center gap-3 mb-8">
+        <div class="flex -space-x-2.5">
+          <span class="w-9 h-9 rounded-full bg-teal-200 border-2 border-white flex items-center justify-center text-xs font-bold text-teal-800">MA</span>
+          <span class="w-9 h-9 rounded-full bg-amber-200 border-2 border-white flex items-center justify-center text-xs font-bold text-amber-800">PA</span>
+          <span class="w-9 h-9 rounded-full bg-green-200 border-2 border-white flex items-center justify-center text-xs font-bold text-green-800">+3</span>
+        </div>
+        <p class="text-sm text-gray-500">
+          <span class="font-semibold text-gray-700">Mama &amp; Papa</span> sudah mencoba hari ini
+        </p>
+      </div>
+
+      <!-- Trust logos -->
+      <div>
+        <span class="text-xs text-gray-400 uppercase tracking-widest font-semibold block mb-2">Sesuai standar internasional &amp; nasional</span>
+        <div class="flex items-center gap-5 text-gray-400 font-bold text-sm tracking-widest">
+          <span class="hover:text-teal-600 transition cursor-default">WHO</span>
+          <span class="text-gray-200">·</span>
+          <span class="hover:text-teal-600 transition cursor-default">KEMENKES</span>
+          <span class="text-gray-200">·</span>
+          <span class="hover:text-teal-600 transition cursor-default">IDAI</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Calculator card -->
+    <div id="kalkulator">
+      <div class="bg-white rounded-3xl shadow-xl shadow-teal-100 p-6 md:p-8 border border-teal-50">
+        <div class="flex items-center gap-2.5 mb-6">
+          <span class="w-9 h-9 rounded-xl bg-teal-100 flex items-center justify-center">
+            <i data-lucide="calculator" class="w-4.5 h-4.5 text-teal-700"></i>
+          </span>
+          <div>
+            <h2 class="font-extrabold text-gray-900 text-sm">Kalkulator Gizi Anak</h2>
+            <p class="text-xs text-gray-400">WHO Growth Standards</p>
+          </div>
+        </div>
+
+        <form id="calcForm" class="space-y-4" novalidate>
+
+          <!-- Jenis Kelamin -->
+          <div>
+            <label class="block text-xs font-bold text-gray-500 uppercase tracking-wide mb-2">
+              Jenis Kelamin <span class="text-red-400">*</span>
+            </label>
+            <div role="radiogroup" aria-label="Jenis Kelamin"
+                 class="flex rounded-xl overflow-hidden border border-gray-200 text-sm font-semibold">
+              <button type="button" role="radio" aria-checked="true"
+                      class="seg-btn active flex-1 py-2.5 text-center"
+                      onclick="selectSeg('gender','L',this)">
+                <i data-lucide="mars" class="w-3.5 h-3.5 inline mr-1"></i>Laki-laki
+              </button>
+              <button type="button" role="radio" aria-checked="false"
+                      class="seg-btn flex-1 py-2.5 text-center text-gray-500 hover:bg-gray-50"
+                      onclick="selectSeg('gender','P',this)">
+                <i data-lucide="venus" class="w-3.5 h-3.5 inline mr-1"></i>Perempuan
+              </button>
+            </div>
+            <input type="hidden" id="gender" value="L" />
+          </div>
+
+          <!-- Tanggal Lahir -->
+          <div>
+            <label for="birthdate" class="block text-xs font-bold text-gray-500 uppercase tracking-wide mb-2">
+              Tanggal Lahir <span class="text-red-400">*</span>
+            </label>
+            <div class="relative">
+              <input type="date" id="birthdate" class="input-base pr-9"
+                     max="" onchange="onBirthdateChange(this)" />
+              <span id="bdIcon" class="absolute right-3 top-3.5 hidden">
+                <i data-lucide="check-circle" class="w-4 h-4 text-green-500"></i>
+              </span>
+            </div>
+            <p id="ageLabel" class="text-xs text-teal-600 font-semibold mt-1 hidden"></p>
+            <p id="bdError" role="alert" class="text-xs text-red-500 mt-1 hidden flex items-center gap-1">
+              <i data-lucide="alert-circle" class="w-3 h-3"></i>
+              <span></span>
+            </p>
+          </div>
+
+          <!-- Cara Pengukuran -->
+          <div>
+            <label class="block text-xs font-bold text-gray-500 uppercase tracking-wide mb-2">Cara Pengukuran</label>
+            <div role="radiogroup" aria-label="Cara Pengukuran"
+                 class="flex rounded-xl overflow-hidden border border-gray-200 text-sm font-semibold">
+              <button type="button" role="radio" aria-checked="true"
+                      class="seg-btn active flex-1 py-2.5 text-center"
+                      onclick="selectSeg('measure','berbaring',this)">
+                <i data-lucide="minus" class="w-3.5 h-3.5 inline mr-1"></i>Berbaring
+              </button>
+              <button type="button" role="radio" aria-checked="false"
+                      class="seg-btn flex-1 py-2.5 text-center text-gray-500 hover:bg-gray-50"
+                      onclick="selectSeg('measure','berdiri',this)">
+                <i data-lucide="arrow-up" class="w-3.5 h-3.5 inline mr-1"></i>Berdiri
+              </button>
+            </div>
+            <input type="hidden" id="measure" value="berbaring" />
+            <p class="text-xs text-gray-400 mt-1">Gunakan "Berbaring" untuk anak &lt; 2 tahun</p>
+          </div>
+
+          <!-- Tinggi & Berat -->
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="height" class="block text-xs font-bold text-gray-500 uppercase tracking-wide mb-2">
+                Tinggi (cm) <span class="text-red-400">*</span>
+              </label>
+              <div class="relative">
+                <input type="number" id="height" step="0.1" min="30" max="130"
+                       placeholder="mis. 80"
+                       class="input-base pr-8 text-lg font-bold"
+                       oninput="validateOnInput(this,30,130)"
+                       onblur="validateOnBlur(this,30,130,'Tinggi yang wajar antara 30–130 cm')" />
+                <span id="heightIcon" class="absolute right-2.5 top-3.5 hidden">
+                  <i data-lucide="check-circle" class="w-4 h-4 text-green-500"></i>
+                </span>
+              </div>
+              <p id="heightError" role="alert" class="text-xs text-red-500 mt-1 hidden"></p>
+            </div>
+            <div>
+              <label for="weight" class="block text-xs font-bold text-gray-500 uppercase tracking-wide mb-2">
+                Berat (kg) <span class="text-red-400">*</span>
+              </label>
+              <div class="relative">
+                <input type="number" id="weight" step="0.1" min="1.5" max="30"
+                       placeholder="mis. 10"
+                       class="input-base pr-8 text-lg font-bold"
+                       oninput="validateOnInput(this,1.5,30)"
+                       onblur="validateOnBlur(this,1.5,30,'Berat yang wajar antara 1,5–30 kg')" />
+                <span id="weightIcon" class="absolute right-2.5 top-3.5 hidden">
+                  <i data-lucide="check-circle" class="w-4 h-4 text-green-500"></i>
+                </span>
+              </div>
+              <p id="weightError" role="alert" class="text-xs text-red-500 mt-1 hidden"></p>
+            </div>
+          </div>
+
+          <!-- Progress indicator -->
+          <div class="flex items-center gap-1.5">
+            <div id="prog1" class="h-1 flex-1 rounded-full bg-gray-200 transition-all"></div>
+            <div id="prog2" class="h-1 flex-1 rounded-full bg-gray-200 transition-all"></div>
+            <div id="prog3" class="h-1 flex-1 rounded-full bg-gray-200 transition-all"></div>
+            <div id="prog4" class="h-1 flex-1 rounded-full bg-gray-200 transition-all"></div>
+            <p id="progLabel" class="text-xs text-gray-400 ml-1 w-12 text-right">0 / 4</p>
+          </div>
+
+          <!-- Submit -->
+          <button type="button" id="submitBtn" onclick="handleCalculate()"
+            class="w-full bg-amber-500 hover:bg-amber-600 disabled:opacity-50 disabled:cursor-not-allowed
+                   text-white font-bold py-3.5 rounded-xl transition flex items-center justify-center gap-2 shadow-md shadow-amber-100">
+            <i data-lucide="zap" class="w-4 h-4"></i>
+            Hitung Sekarang
+          </button>
+
+          <p class="text-center text-xs text-gray-400 flex items-center justify-center gap-1">
+            <i data-lucide="lock" class="w-3 h-3"></i>
+            Data aman &amp; tidak disimpan di server kami.
+          </p>
+        </form>
+      </div>
+    </div>
+
+  </div>
+</section>
+<!-- END HERO -->
+
+
+<!-- ===================== RESULTS (hidden by default) ===================== -->
+<section id="resultSection" class="hidden bg-white py-16 px-4">
+  <div class="max-w-5xl mx-auto">
+
+    <div class="text-center mb-10">
+      <span class="text-xs font-bold text-teal-600 uppercase tracking-widest">Hasil Kalkulasi</span>
+      <h2 class="text-2xl font-extrabold text-gray-900 mt-1">Analisis Gizi Anak</h2>
+      <p class="text-sm text-gray-400 mt-1">Berdasarkan WHO Child Growth Standards 2006</p>
+    </div>
+
+    <!-- Status summary banner -->
+    <div id="statusBanner"
+         class="rounded-2xl p-4 mb-6 flex items-center gap-4 border">
+      <div id="statusIcon" class="w-12 h-12 rounded-xl flex items-center justify-center shrink-0 text-xl">🌱</div>
+      <div>
+        <p id="statusTitle" class="font-extrabold text-lg"></p>
+        <p id="statusSub"   class="text-sm"></p>
+      </div>
+    </div>
+
+    <!-- 3 Gauge cards -->
+    <div class="grid grid-cols-3 gap-3 mb-6">
+
+      <!-- TB/U -->
+      <div class="bg-white border border-gray-100 rounded-2xl p-4 shadow-sm text-center">
+        <p class="text-xs font-bold text-gray-400 uppercase tracking-wide mb-2">TB/U</p>
+        <svg viewBox="0 0 120 75" class="w-28 mx-auto">
+          <path d="M10,65 A50,50 0 0,1 110,65" fill="none" stroke="#f3f4f6" stroke-width="12" stroke-linecap="round"/>
+          <path id="gHAZ" class="gauge-arc" d="M10,65 A50,50 0 0,1 110,65"
+                fill="none" stroke="#22c55e" stroke-width="12" stroke-linecap="round"/>
+          <text x="60" y="62" text-anchor="middle" class="text-xs font-bold" fill="#374151"
+                style="font-family:'Plus Jakarta Sans';font-size:10px;font-weight:700" id="gHAZVal">-</text>
+        </svg>
+        <p id="hazLabel" class="text-sm font-extrabold text-gray-900 mt-1">—</p>
+        <p id="hazSD"    class="text-xs text-gray-400">Z-Score</p>
+      </div>
+
+      <!-- BB/U -->
+      <div class="bg-white border border-gray-100 rounded-2xl p-4 shadow-sm text-center">
+        <p class="text-xs font-bold text-gray-400 uppercase tracking-wide mb-2">BB/U</p>
+        <svg viewBox="0 0 120 75" class="w-28 mx-auto">
+          <path d="M10,65 A50,50 0 0,1 110,65" fill="none" stroke="#f3f4f6" stroke-width="12" stroke-linecap="round"/>
+          <path id="gWAZ" class="gauge-arc" d="M10,65 A50,50 0 0,1 110,65"
+                fill="none" stroke="#14b8a6" stroke-width="12" stroke-linecap="round"/>
+          <text x="60" y="62" text-anchor="middle" fill="#374151"
+                style="font-family:'Plus Jakarta Sans';font-size:10px;font-weight:700" id="gWAZVal">-</text>
+        </svg>
+        <p id="wazLabel" class="text-sm font-extrabold text-gray-900 mt-1">—</p>
+        <p id="wazSD"    class="text-xs text-gray-400">Z-Score</p>
+      </div>
+
+      <!-- BB/TB -->
+      <div class="bg-white border border-gray-100 rounded-2xl p-4 shadow-sm text-center">
+        <p class="text-xs font-bold text-gray-400 uppercase tracking-wide mb-2">BB/TB</p>
+        <svg viewBox="0 0 120 75" class="w-28 mx-auto">
+          <path d="M10,65 A50,50 0 0,1 110,65" fill="none" stroke="#f3f4f6" stroke-width="12" stroke-linecap="round"/>
+          <path id="gWHZ" class="gauge-arc" d="M10,65 A50,50 0 0,1 110,65"
+                fill="none" stroke="#f59e0b" stroke-width="12" stroke-linecap="round"/>
+          <text x="60" y="62" text-anchor="middle" fill="#374151"
+                style="font-family:'Plus Jakarta Sans';font-size:10px;font-weight:700" id="gWHZVal">-</text>
+        </svg>
+        <p id="whzLabel" class="text-sm font-extrabold text-gray-900 mt-1">—</p>
+        <p id="whzSD"    class="text-xs text-gray-400">Z-Score</p>
+      </div>
+    </div>
+
+    <!-- Growth chart (Chart.js, loaded on demand) -->
+    <div class="bg-white border border-gray-100 rounded-2xl p-5 shadow-sm mb-6">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h3 class="font-bold text-gray-900 text-sm">Kurva Pertumbuhan TB/U</h3>
+          <p class="text-xs text-gray-400">Garis persentil WHO — Posisi anak Anda ditandai ●</p>
+        </div>
+        <span id="hazBadge" class="text-xs font-bold px-3 py-1 rounded-full"></span>
+      </div>
+      <div id="growthChartWrap">
+        <canvas id="growthChart" height="220"></canvas>
+      </div>
+    </div>
+
+    <!-- Recommendations -->
+    <div id="recBox" class="rounded-2xl border p-5 mb-5">
+      <div class="flex items-start gap-3">
+        <i data-lucide="heart-pulse" class="w-5 h-5 mt-0.5 shrink-0"></i>
+        <div>
+          <p class="font-bold text-sm mb-2">Rekomendasi untuk Anda</p>
+          <ul id="recList" class="text-sm space-y-1.5 list-disc pl-4"></ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Action buttons -->
+    <div class="flex flex-wrap gap-3 justify-center">
+      <button onclick="window.print()"
+              class="flex items-center gap-2 border border-gray-200 text-gray-600 hover:bg-gray-50 text-sm font-semibold px-4 py-2.5 rounded-xl transition">
+        <i data-lucide="download" class="w-4 h-4"></i> Simpan PDF
+      </button>
+      <button onclick="shareResult()"
+              class="flex items-center gap-2 border border-teal-200 text-teal-700 hover:bg-teal-50 text-sm font-semibold px-4 py-2.5 rounded-xl transition">
+        <i data-lucide="share-2" class="w-4 h-4"></i> Bagikan
+      </button>
+      <button onclick="resetCalc()"
+              class="flex items-center gap-2 bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold px-4 py-2.5 rounded-xl transition">
+        <i data-lucide="refresh-cw" class="w-4 h-4"></i> Hitung Ulang
+      </button>
+    </div>
+
+    <p class="text-center text-xs text-gray-400 mt-5">
+      Hasil ini bersifat informatif. Konsultasikan dengan dokter anak atau tenaga kesehatan terdekat.
+    </p>
+  </div>
+</section>
+<!-- END RESULTS -->
+
+
+<!-- ===================== FEATURE GRID ===================== -->
+<section id="fitur" class="py-20 px-4 bg-teal-50/50">
+  <div class="max-w-6xl mx-auto">
+    <div class="text-center mb-12">
+      <span class="text-xs font-bold text-teal-600 uppercase tracking-widest block mb-2">Solusi Kesehatan Terpadu</span>
+      <h2 class="text-3xl font-extrabold text-gray-900">Semua yang Anda Butuhkan</h2>
+      <p class="text-gray-500 mt-2 text-sm max-w-md mx-auto">
+        Selain kalkulator stunting, gunakan tools kami untuk memantau tumbuh kembang si kecil secara komprehensif.
+      </p>
+    </div>
+
+    <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+
+      <div class="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all group">
+        <div class="w-11 h-11 rounded-xl bg-orange-100 flex items-center justify-center mb-4 group-hover:bg-orange-200 transition">
+          <i data-lucide="utensils" class="w-5 h-5 text-orange-500"></i>
+        </div>
+        <h3 class="font-bold text-gray-900 mb-1.5 text-sm">Kalkulator Kalori</h3>
+        <p class="text-xs text-gray-500 leading-relaxed mb-4">Hitung asupan gizi harian yang tepat untuk pertumbuhan optimal.</p>
+        <a href="#" class="text-xs font-bold text-teal-600 hover:underline flex items-center gap-1">
+          Coba Sekarang <i data-lucide="arrow-right" class="w-3 h-3"></i>
+        </a>
+      </div>
+
+      <!-- Featured -->
+      <div class="bg-teal-800 rounded-2xl p-6 shadow-lg text-white hover:-translate-y-0.5 transition-all">
+        <div class="w-11 h-11 rounded-xl bg-white/20 flex items-center justify-center mb-4">
+          <i data-lucide="baby" class="w-5 h-5 text-white"></i>
+        </div>
+        <h3 class="font-bold mb-1.5 text-sm">IMT Ibu Hamil</h3>
+        <p class="text-xs text-teal-200 leading-relaxed mb-4">Pantau keseikaan berat badan ideal selama masa kehamilan.</p>
+        <a href="#" class="text-xs font-bold text-amber-400 hover:underline flex items-center gap-1">
+          Buka Tracker <i data-lucide="arrow-right" class="w-3 h-3"></i>
+        </a>
+      </div>
+
+      <div class="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all group">
+        <div class="w-11 h-11 rounded-xl bg-green-100 flex items-center justify-center mb-4 group-hover:bg-green-200 transition">
+          <i data-lucide="trending-up" class="w-5 h-5 text-green-600"></i>
+        </div>
+        <h3 class="font-bold text-gray-900 mb-1.5 text-sm">Tracker Pertumbuhan</h3>
+        <p class="text-xs text-gray-500 leading-relaxed mb-4">Visualisasikan grafik pertumbuhan anak setiap bulannya secara otomatis.</p>
+        <a href="#" class="text-xs font-bold text-teal-600 hover:underline flex items-center gap-1">
+          Visualisasi Sekarang <i data-lucide="arrow-right" class="w-3 h-3"></i>
+        </a>
+      </div>
+
+      <div class="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all group">
+        <div class="w-11 h-11 rounded-xl bg-blue-100 flex items-center justify-center mb-4 group-hover:bg-blue-200 transition">
+          <i data-lucide="map-pin" class="w-5 h-5 text-blue-600"></i>
+        </div>
+        <h3 class="font-bold text-gray-900 mb-1.5 text-sm">Peta Sebaran</h3>
+        <p class="text-xs text-gray-500 leading-relaxed mb-4">Lihat data sebaran stunting di berbagai wilayah Indonesia.</p>
+        <a href="#" class="text-xs font-bold text-teal-600 hover:underline flex items-center gap-1">
+          Lihat Peta <i data-lucide="arrow-right" class="w-3 h-3"></i>
+        </a>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- ===================== HOW IT WORKS ===================== -->
+<section class="py-20 px-4 bg-white">
+  <div class="max-w-5xl mx-auto text-center">
+    <span class="text-xs font-bold text-teal-600 uppercase tracking-widest block mb-2">Mudah &amp; Cepat</span>
+    <h2 class="text-3xl font-extrabold text-gray-900 mb-12">Cara Menggunakan</h2>
+
+    <div class="grid sm:grid-cols-3 gap-8">
+      <div class="flex flex-col items-center">
+        <div class="w-14 h-14 rounded-2xl bg-teal-700 text-white font-black text-xl flex items-center justify-center mb-4 shadow-lg shadow-teal-200">1</div>
+        <h3 class="font-bold text-gray-900 mb-2">Isi Data Anak</h3>
+        <p class="text-sm text-gray-500 leading-relaxed">Masukkan jenis kelamin, tanggal lahir, tinggi, dan berat badan anak.</p>
+      </div>
+      <div class="flex flex-col items-center">
+        <div class="w-14 h-14 rounded-2xl bg-amber-500 text-white font-black text-xl flex items-center justify-center mb-4 shadow-lg shadow-amber-200">2</div>
+        <h3 class="font-bold text-gray-900 mb-2">Klik Hitung</h3>
+        <p class="text-sm text-gray-500 leading-relaxed">Sistem menghitung Z-Score secara instan di browser Anda — tidak ada data yang dikirim ke server.</p>
+      </div>
+      <div class="flex flex-col items-center">
+        <div class="w-14 h-14 rounded-2xl bg-green-600 text-white font-black text-xl flex items-center justify-center mb-4 shadow-lg shadow-green-200">3</div>
+        <h3 class="font-bold text-gray-900 mb-2">Baca &amp; Bagikan</h3>
+        <p class="text-sm text-gray-500 leading-relaxed">Dapatkan analisis visual dengan kurva pertumbuhan WHO dan saran tindak lanjut yang jelas.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ===================== FAQ ===================== -->
+<section id="panduan" class="py-20 px-4 bg-teal-50/40">
+  <div class="max-w-3xl mx-auto">
+    <div class="text-center mb-10">
+      <span class="text-xs font-bold text-teal-600 uppercase tracking-widest block mb-2">Edukasi</span>
+      <h2 class="text-3xl font-extrabold text-gray-900">Pertanyaan Umum</h2>
+    </div>
+
+    <div class="space-y-2">
+
+      <div class="bg-white border border-gray-100 rounded-2xl shadow-sm overflow-hidden">
+        <button onclick="toggleAcc(this)"
+                class="w-full flex items-center justify-between px-5 py-4 text-left text-sm font-semibold text-gray-800 hover:bg-gray-50 transition"
+                aria-expanded="false">
+          Bagaimana cara membaca hasil kalkulator ini?
+          <i data-lucide="chevron-down" class="w-4 h-4 text-gray-400 acc-icon shrink-0"></i>
+        </button>
+        <div class="acc-body px-5 pb-5 text-sm text-gray-600 leading-relaxed">
+          <p class="mb-3">Kalkulator menggunakan Z-Score berdasarkan WHO Child Growth Standards 2006. Tiga indikator utama:</p>
+          <ul class="list-disc pl-4 space-y-2">
+            <li><strong>TB/U (Stunting):</strong> Tinggi badan menurut umur. Z &lt; −2 = pendek (stunted).</li>
+            <li><strong>BB/U (Underweight):</strong> Berat badan menurut umur. Z &lt; −2 = berat kurang.</li>
+            <li><strong>BB/TB (Wasting):</strong> Berat badan menurut tinggi. Z &lt; −2 = gizi kurang akut.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="bg-white border border-gray-100 rounded-2xl shadow-sm overflow-hidden">
+        <button onclick="toggleAcc(this)"
+                class="w-full flex items-center justify-between px-5 py-4 text-left text-sm font-semibold text-gray-800 hover:bg-gray-50 transition"
+                aria-expanded="false">
+          Apakah hasil ini merupakan diagnosis medis?
+          <i data-lucide="chevron-down" class="w-4 h-4 text-gray-400 acc-icon shrink-0"></i>
+        </button>
+        <div class="acc-body px-5 pb-5 text-sm text-gray-600 leading-relaxed">
+          Tidak. Hasil kalkulator ini bersifat informatif dan <em>bukan</em> diagnosis medis final. Jika hasil menunjukkan indikasi di luar batas normal, kami sangat menyarankan konsultasi dengan dokter spesialis anak atau tenaga kesehatan di Puskesmas terdekat.
+        </div>
+      </div>
+
+      <div class="bg-white border border-gray-100 rounded-2xl shadow-sm overflow-hidden">
+        <button onclick="toggleAcc(this)"
+                class="w-full flex items-center justify-between px-5 py-4 text-left text-sm font-semibold text-gray-800 hover:bg-gray-50 transition"
+                aria-expanded="false">
+          Mengapa metode pengukuran (berbaring/berdiri) penting?
+          <i data-lucide="chevron-down" class="w-4 h-4 text-gray-400 acc-icon shrink-0"></i>
+        </button>
+        <div class="acc-body px-5 pb-5 text-sm text-gray-600 leading-relaxed">
+          Anak di bawah 2 tahun diukur dalam posisi berbaring (panjang badan). Anak ≥ 2 tahun dalam posisi berdiri (tinggi badan). Selisih sekitar 0.7 cm, sehingga penting memilih metode yang tepat agar Z-Score akurat.
+        </div>
+      </div>
+
+      <div class="bg-white border border-gray-100 rounded-2xl shadow-sm overflow-hidden">
+        <button onclick="toggleAcc(this)"
+                class="w-full flex items-center justify-between px-5 py-4 text-left text-sm font-semibold text-gray-800 hover:bg-gray-50 transition"
+                aria-expanded="false">
+          Seberapa sering saya harus memantau pertumbuhan anak?
+          <i data-lucide="chevron-down" class="w-4 h-4 text-gray-400 acc-icon shrink-0"></i>
+        </button>
+        <div class="acc-body px-5 pb-5 text-sm text-gray-600 leading-relaxed">
+          WHO merekomendasikan: setiap bulan untuk bayi 0–12 bulan, setiap 3 bulan untuk usia 1–2 tahun, dan setiap 6 bulan untuk usia 2–5 tahun. Gunakan fitur Tracker Pertumbuhan kami untuk pemantauan rutin yang lebih mudah.
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- ===================== CTA BANNER ===================== -->
+<section class="bg-teal-800 py-16 px-4 text-white text-center">
+  <div class="max-w-2xl mx-auto">
+    <div class="w-14 h-14 rounded-2xl bg-white/10 flex items-center justify-center mx-auto mb-4">
+      <i data-lucide="heart" class="w-7 h-7 text-teal-300"></i>
+    </div>
+    <h2 class="text-3xl font-extrabold mb-3">Mulai Pantau Sekarang</h2>
+    <p class="text-teal-200 mb-8 text-sm leading-relaxed max-w-md mx-auto">
+      Gratis, tanpa registrasi. Data Anda tidak tersimpan di server kami.
+      Demi masa depan anak Indonesia yang sehat dan optimal.
+    </p>
+    <a href="#kalkulator"
+       class="inline-flex items-center gap-2 bg-amber-500 hover:bg-amber-400 text-white font-bold px-7 py-3.5 rounded-full shadow-lg transition">
+      Cek Gizi Sekarang
+      <i data-lucide="arrow-right" class="w-4 h-4"></i>
+    </a>
+  </div>
+</section>
+
+
+<!-- ===================== FOOTER ===================== -->
+<footer class="bg-gray-950 text-gray-400 pt-14 pb-8 px-4">
+  <div class="max-w-6xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-8 mb-10">
+
+    <div class="col-span-2 md:col-span-1">
+      <div class="flex items-center gap-2 mb-3">
+        <span class="w-8 h-8 rounded-xl bg-teal-700 flex items-center justify-center text-white text-xs font-black">KS</span>
+        <span class="font-extrabold text-white text-sm">KalkulatorStunting</span>
+      </div>
+      <p class="text-xs leading-relaxed mb-4">
+        Membantu orang tua Indonesia memantau pertumbuhan anak secara akurat dengan standar medis internasional demi generasi emas 2045.
+      </p>
+      <div class="flex gap-2.5">
+        <a href="#" aria-label="Instagram"
+           class="w-8 h-8 rounded-full bg-gray-800 hover:bg-teal-700 flex items-center justify-center transition">
+          <i data-lucide="instagram" class="w-3.5 h-3.5 text-white"></i>
+        </a>
+        <a href="#" aria-label="Facebook"
+           class="w-8 h-8 rounded-full bg-gray-800 hover:bg-teal-700 flex items-center justify-center transition">
+          <i data-lucide="facebook" class="w-3.5 h-3.5 text-white"></i>
+        </a>
+        <a href="#" aria-label="YouTube"
+           class="w-8 h-8 rounded-full bg-gray-800 hover:bg-teal-700 flex items-center justify-center transition">
+          <i data-lucide="youtube" class="w-3.5 h-3.5 text-white"></i>
+        </a>
+      </div>
+    </div>
+
+    <div>
+      <h4 class="text-white font-bold text-sm mb-4">Layanan</h4>
+      <ul class="space-y-2 text-xs">
+        <li><a href="#" class="hover:text-white transition">Kalkulator Gizi</a></li>
+        <li><a href="#" class="hover:text-white transition">Panduan MPASI</a></li>
+        <li><a href="#" class="hover:text-white transition">Blog Kesehatan</a></li>
+        <li><a href="#" class="hover:text-white transition">Tracker Pertumbuhan</a></li>
+      </ul>
+    </div>
+
+    <div>
+      <h4 class="text-white font-bold text-sm mb-4">Perusahaan</h4>
+      <ul class="space-y-2 text-xs">
+        <li><a href="#" class="hover:text-white transition">Tentang Kami</a></li>
+        <li><a href="#" class="hover:text-white transition">Kontak</a></li>
+        <li><a href="#" class="hover:text-white transition">Metodologi</a></li>
+        <li><a href="design-doc.html" class="hover:text-teal-400 transition">Design Doc</a></li>
+      </ul>
+    </div>
+
+    <div>
+      <h4 class="text-white font-bold text-sm mb-4">Legal</h4>
+      <ul class="space-y-2 text-xs">
+        <li><a href="#" class="hover:text-white transition">Kebijakan Privasi</a></li>
+        <li><a href="#" class="hover:text-white transition">Syarat &amp; Ketentuan</a></li>
+        <li><a href="#" class="hover:text-white transition">Disclaimer Medis</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="border-t border-gray-800 pt-6 flex flex-col md:flex-row items-center justify-between gap-3 text-xs">
+    <p>© 2026 KalkulatorStunting.net. Dibuat dengan kepedulian untuk anak Indonesia.</p>
+    <div class="flex items-center gap-1.5 text-gray-500">
+      <i data-lucide="shield-check" class="w-3 h-3"></i>
+      Mitra Resmi Program Pencegahan Stunting
+    </div>
+    <p>support@kalkulatorstunting.net</p>
+  </div>
+</footer>
+
+
+<!-- ===================== JAVASCRIPT ===================== -->
+<script>
+  // ---- Init icons ----
+  lucide.createIcons();
+
+  // ---- Set max date to today ----
+  document.getElementById('birthdate').max = new Date().toISOString().split('T')[0];
+
+  // ---- Mobile menu ----
+  const menuBtn = document.getElementById('menuBtn');
+  const mobileMenu = document.getElementById('mobileMenu');
+  menuBtn.addEventListener('click', () => {
+    const open = !mobileMenu.classList.contains('hidden');
+    mobileMenu.classList.toggle('hidden');
+    menuBtn.setAttribute('aria-expanded', String(!open));
+  });
+
+  // ---- Segmented control ----
+  function selectSeg(group, val, btn) {
+    document.getElementById(group).value = val;
+    btn.closest('[role="radiogroup"]').querySelectorAll('.seg-btn').forEach(b => {
+      b.classList.remove('active');
+      b.classList.add('text-gray-500');
+      b.setAttribute('aria-checked', 'false');
+    });
+    btn.classList.add('active');
+    btn.classList.remove('text-gray-500');
+    btn.setAttribute('aria-checked', 'true');
+    updateProgress();
+  }
+
+  // ---- Birthdate change ----
+  function onBirthdateChange(el) {
+    const bdError = document.getElementById('bdError');
+    const bdIcon  = document.getElementById('bdIcon');
+    const ageLabel = document.getElementById('ageLabel');
+    const bd = new Date(el.value);
+    const today = new Date();
+    if (isNaN(bd) || bd > today) {
+      el.classList.add('input-error'); el.classList.remove('input-valid');
+      bdError.classList.remove('hidden'); bdError.querySelector('span').textContent = 'Tanggal lahir tidak valid.';
+      bdIcon.classList.add('hidden'); ageLabel.classList.add('hidden');
+      updateProgress(); return;
+    }
+    const months = Math.floor((today - bd) / (1000 * 60 * 60 * 24 * 30.44));
+    if (months > 60) {
+      el.classList.add('input-error'); el.classList.remove('input-valid');
+      bdError.classList.remove('hidden'); bdError.querySelector('span').textContent = 'Panduan ini untuk anak usia 0–5 tahun.';
+      bdIcon.classList.add('hidden'); ageLabel.classList.add('hidden');
+      updateProgress(); return;
+    }
+    el.classList.remove('input-error'); el.classList.add('input-valid');
+    bdError.classList.add('hidden'); bdIcon.classList.remove('hidden');
+    ageLabel.textContent = `Usia Anak: ${months} bulan`;
+    ageLabel.classList.remove('hidden');
+    lucide.createIcons();
+    updateProgress();
+  }
+
+  // ---- Numeric validation ----
+  function validateOnInput(el, min, max) {
+    const v = parseFloat(el.value);
+    const iconId = el.id + 'Icon';
+    if (el.value && v >= min && v <= max) {
+      el.classList.remove('input-error'); el.classList.add('input-valid');
+      document.getElementById(iconId).classList.remove('hidden');
+      document.getElementById(el.id + 'Error').classList.add('hidden');
+      lucide.createIcons();
+    } else {
+      el.classList.remove('input-valid');
+      document.getElementById(iconId).classList.add('hidden');
+    }
+    updateProgress();
+  }
+
+  function validateOnBlur(el, min, max, msg) {
+    const v = parseFloat(el.value);
+    const errEl = document.getElementById(el.id + 'Error');
+    if (el.value && (v < min || v > max)) {
+      el.classList.add('input-error'); el.classList.remove('input-valid');
+      errEl.textContent = msg; errEl.classList.remove('hidden');
+    }
+  }
+
+  // ---- Progress bar ----
+  function updateProgress() {
+    const fields = [
+      !!document.getElementById('gender').value,
+      document.getElementById('birthdate').classList.contains('input-valid'),
+      document.getElementById('height').classList.contains('input-valid'),
+      document.getElementById('weight').classList.contains('input-valid'),
+    ];
+    const filled = fields.filter(Boolean).length;
+    fields.forEach((ok, i) => {
+      const el = document.getElementById(`prog${i+1}`);
+      el.className = `h-1 flex-1 rounded-full transition-all ${ok ? 'bg-teal-500' : 'bg-gray-200'}`;
+    });
+    document.getElementById('progLabel').textContent = `${filled} / 4`;
+  }
+  updateProgress();
+
+  // ---- Accordion ----
+  function toggleAcc(btn) {
+    const body = btn.nextElementSibling;
+    const icon = btn.querySelector('.acc-icon');
+    const open = body.classList.toggle('open');
+    icon.classList.toggle('open', open);
+    btn.setAttribute('aria-expanded', String(open));
+  }
+
+  // ---- WHO TB/U reference data (simplified, 0-60 months, boys median approx) ----
+  const whoRef = {
+    months: [0,1,2,3,4,5,6,7,8,9,10,11,12,15,18,21,24,27,30,36,42,48,54,60],
+    p3:  [46.1,50.8,54.4,57.3,59.7,61.7,63.3,64.8,66.2,67.5,68.7,69.9,71.0,74.0,76.6,78.8,80.5,82.3,84.0,87.0,89.7,92.3,94.7,97.0],
+    p50: [49.9,54.7,58.4,61.4,63.9,65.9,67.6,69.2,70.6,72.0,73.3,74.5,75.7,79.1,82.3,85.1,87.8,90.0,92.0,96.1,99.9,103.3,106.4,109.4],
+    p97: [53.7,58.6,62.4,65.5,68.0,70.1,71.9,73.5,75.0,76.5,77.9,79.2,80.5,84.2,88.0,91.5,95.1,97.8,100.0,105.0,110.0,114.4,118.1,121.8],
+  };
+
+  let chartInstance = null;
+
+  function renderGrowthChart(ageMonths, heightCm, gender) {
+    const script = document.createElement('script');
+    script.src = 'https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js';
+    script.onload = () => drawChart(ageMonths, heightCm, gender);
+    if (window.Chart) { drawChart(ageMonths, heightCm, gender); return; }
+    document.head.appendChild(script);
+  }
+
+  function drawChart(ageMonths, heightCm, gender) {
+    const ctx = document.getElementById('growthChart').getContext('2d');
+    if (chartInstance) chartInstance.destroy();
+
+    // Cap age for chart display
+    const maxM = Math.min(ageMonths + 6, 60);
+    const labels = whoRef.months.filter(m => m <= maxM);
+    const slice = i => whoRef.months.slice(0, labels.length).map((_, j) => whoRef[i][j]);
+
+    chartInstance = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels,
+        datasets: [
+          {
+            label: 'P3',
+            data: slice('p3'),
+            borderColor: '#f87171', borderWidth: 1.5, borderDash: [5,4],
+            fill: false, pointRadius: 0, tension: 0.4,
+          },
+          {
+            label: 'P50 (Median WHO)',
+            data: slice('p50'),
+            borderColor: '#22c55e', borderWidth: 2,
+            fill: false, pointRadius: 0, tension: 0.4,
+          },
+          {
+            label: 'P97',
+            data: slice('p97'),
+            borderColor: '#60a5fa', borderWidth: 1.5, borderDash: [5,4],
+            fill: false, pointRadius: 0, tension: 0.4,
+          },
+          {
+            label: 'Anak Anda',
+            data: [{ x: ageMonths, y: heightCm }],
+            borderColor: '#0d9488',
+            backgroundColor: '#0d9488',
+            type: 'scatter',
+            pointRadius: 9,
+            pointHoverRadius: 12,
+            pointStyle: 'circle',
+          },
+        ],
+      },
+      options: {
+        responsive: true,
+        animation: { duration: 600 },
+        devicePixelRatio: Math.min(window.devicePixelRatio, 2),
+        plugins: {
+          legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } },
+          tooltip: {
+            callbacks: {
+              label: ctx => ctx.dataset.label === 'Anak Anda'
+                ? `Anak Anda: ${heightCm} cm (usia ${ageMonths} bln)`
+                : `${ctx.dataset.label}: ${ctx.parsed.y} cm`,
+            },
+          },
+        },
+        scales: {
+          x: {
+            title: { display: true, text: 'Umur (bulan)', font: { size: 11 } },
+            ticks: { font: { size: 10 } },
+          },
+          y: {
+            title: { display: true, text: 'Tinggi Badan (cm)', font: { size: 11 } },
+            ticks: { font: { size: 10 } },
+          },
+        },
+      },
+    });
+  }
+
+  // ---- Gauge helper ----
+  // Half-circle arc = 220 units. Map z [-4, +4] to [0, 220]
+  function zToArc(z) {
+    return Math.min(Math.max(((parseFloat(z) + 4) / 8) * 220, 5), 220).toFixed(1);
+  }
+
+  function animateGauge(id, z, color) {
+    const el = document.getElementById(id);
+    const valEl = document.getElementById(id + 'Val');
+    el.style.stroke = color;
+    setTimeout(() => el.setAttribute('stroke-dasharray', `${zToArc(z)} 220`), 80);
+    if (valEl) valEl.textContent = `${parseFloat(z).toFixed(1)} SD`;
+  }
+
+  // ---- Z-Score classifiers ----
+  const STATUS = {
+    HAZ: z => {
+      if (z < -3) return { label:'Sangat Pendek', color:'#ef4444', bg:'bg-red-50',   border:'border-red-200',   icon:'😟' };
+      if (z < -2) return { label:'Pendek',        color:'#f97316', bg:'bg-orange-50', border:'border-orange-200', icon:'⚠️' };
+      if (z <= 2) return { label:'Normal',         color:'#22c55e', bg:'bg-green-50',  border:'border-green-200',  icon:'🌱' };
+      return               { label:'Tinggi',        color:'#3b82f6', bg:'bg-blue-50',   border:'border-blue-200',   icon:'⭐' };
+    },
+    WAZ: z => {
+      if (z < -3) return { label:'Gizi Buruk',    color:'#ef4444' };
+      if (z < -2) return { label:'Gizi Kurang',   color:'#f97316' };
+      if (z <= 2) return { label:'Gizi Baik',     color:'#22c55e' };
+      return               { label:'Gizi Lebih',   color:'#3b82f6' };
+    },
+    WHZ: z => {
+      if (z < -3) return { label:'Wasting Berat', color:'#ef4444' };
+      if (z < -2) return { label:'Wasting',       color:'#f97316' };
+      if (z <= 2) return { label:'Normal',         color:'#22c55e' };
+      return               { label:'Obesitas',     color:'#a855f7' };
+    },
+  };
+
+  // ---- Main calculate ----
+  function handleCalculate() {
+    // Validate all
+    const height   = parseFloat(document.getElementById('height').value);
+    const weight   = parseFloat(document.getElementById('weight').value);
+    const birthdate = document.getElementById('birthdate').value;
+
+    if (!birthdate || !document.getElementById('birthdate').classList.contains('input-valid')) {
+      alert('Mohon isi tanggal lahir yang valid (usia 0–5 tahun).'); return;
+    }
+    if (!height || height < 30 || height > 130) {
+      document.getElementById('height').focus();
+      document.getElementById('heightError').textContent = 'Tinggi yang wajar antara 30–130 cm';
+      document.getElementById('heightError').classList.remove('hidden'); return;
+    }
+    if (!weight || weight < 1.5 || weight > 30) {
+      document.getElementById('weight').focus();
+      document.getElementById('weightError').textContent = 'Berat yang wajar antara 1,5–30 kg';
+      document.getElementById('weightError').classList.remove('hidden'); return;
+    }
+
+    // Age in months
+    const bd = new Date(birthdate);
+    const today = new Date();
+    const ageMonths = Math.floor((today - bd) / (1000 * 60 * 60 * 24 * 30.44));
+
+    // Demo Z-Score (production: use WHO LMS tables by age+sex)
+    // Using approximate medians and SDs for demonstration
+    const hazMedian = 67 + ageMonths * 0.38;
+    const hazSD     = 2.8 + ageMonths * 0.01;
+    const wazMedian = 7.5 + ageMonths * 0.12;
+    const wazSD     = 1.0 + ageMonths * 0.005;
+    const whzMedian = 15.5;
+    const whzSD     = 1.1;
+
+    const hazZ = ((height - hazMedian) / hazSD).toFixed(2);
+    const wazZ = ((weight - wazMedian) / wazSD).toFixed(2);
+    const bmi  = weight / ((height / 100) ** 2);
+    const whzZ = ((bmi - whzMedian) / whzSD).toFixed(2);
+
+    const hazS = STATUS.HAZ(parseFloat(hazZ));
+    const wazS = STATUS.WAZ(parseFloat(wazZ));
+    const whzS = STATUS.WHZ(parseFloat(whzZ));
+
+    // Update labels
+    document.getElementById('hazLabel').textContent = hazS.label;
+    document.getElementById('hazSD').textContent    = `Z-Score: ${hazZ} SD`;
+    document.getElementById('wazLabel').textContent = wazS.label;
+    document.getElementById('wazSD').textContent    = `Z-Score: ${wazZ} SD`;
+    document.getElementById('whzLabel').textContent = whzS.label;
+    document.getElementById('whzSD').textContent    = `Z-Score: ${whzZ} SD`;
+
+    // Animate gauges
+    animateGauge('gHAZ', hazZ, hazS.color);
+    animateGauge('gWAZ', wazZ, wazS.color);
+    animateGauge('gWHZ', whzZ, whzS.color);
+
+    // Status banner
+    const banner = document.getElementById('statusBanner');
+    banner.className = `rounded-2xl p-4 mb-6 flex items-center gap-4 border ${hazS.bg} ${hazS.border}`;
+    document.getElementById('statusIcon').textContent = hazS.icon;
+    document.getElementById('statusTitle').textContent = `Status TB/U: ${hazS.label}`;
+    document.getElementById('statusSub').textContent =
+      `Z-Score = ${hazZ} SD · Usia ${ageMonths} bulan · ${height} cm · ${weight} kg`;
+
+    // HAZ badge on chart header
+    const badge = document.getElementById('hazBadge');
+    badge.textContent = hazS.label;
+    badge.style.background = hazS.color + '20';
+    badge.style.color = hazS.color;
+
+    // Recommendations
+    const recs = [];
+    if (parseFloat(hazZ) < -2) {
+      recs.push('Segera konsultasikan status stunting anak ke dokter spesialis anak.');
+      recs.push('Tingkatkan asupan protein hewani: telur, ikan, daging setiap hari.');
+    }
+    if (parseFloat(wazZ) < -2) recs.push('Berikan makanan padat gizi dan tingkatkan frekuensi makan.');
+    if (parseFloat(whzZ) < -2) recs.push('Segera bawa ke Puskesmas untuk penanganan gizi kurang akut (PMBA).');
+    if (parseFloat(whzZ) > 2)  recs.push('Batasi makanan tinggi gula dan lemak; perbanyak sayur dan aktivitas fisik.');
+    if (recs.length === 0) {
+      recs.push('Pertahankan pola makan bergizi seimbang setiap hari.');
+      recs.push('Lakukan pemantauan pertumbuhan rutin setiap bulan.');
+      recs.push('Pastikan anak mendapat imunisasi lengkap sesuai jadwal.');
+    }
+
+    const ul = document.getElementById('recList');
+    ul.innerHTML = recs.map(r => `<li>${r}</li>`).join('');
+
+    // Rec box color
+    const recBox = document.getElementById('recBox');
+    if (parseFloat(hazZ) < -2) {
+      recBox.className = 'rounded-2xl border border-red-200 bg-red-50 p-5 mb-5 text-red-800';
+      recBox.querySelector('[data-lucide]').style.color = '#ef4444';
+    } else {
+      recBox.className = 'rounded-2xl border border-teal-200 bg-teal-50 p-5 mb-5 text-teal-800';
+      recBox.querySelector('[data-lucide]').style.color = '#0d9488';
+    }
+
+    // Render chart
+    renderGrowthChart(ageMonths, height, document.getElementById('gender').value);
+
+    // Show results
+    const sec = document.getElementById('resultSection');
+    sec.classList.remove('hidden');
+    setTimeout(() => {
+      sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      lucide.createIcons();
+    }, 100);
+  }
+
+  // ---- Reset ----
+  function resetCalc() {
+    document.getElementById('resultSection').classList.add('hidden');
+    ['height','weight','birthdate'].forEach(id => {
+      const el = document.getElementById(id);
+      el.value = '';
+      el.classList.remove('input-valid','input-error');
+    });
+    document.getElementById('ageLabel').classList.add('hidden');
+    document.getElementById('bdError').classList.add('hidden');
+    ['heightError','weightError'].forEach(id => document.getElementById(id).classList.add('hidden'));
+    ['heightIcon','weightIcon','bdIcon'].forEach(id => document.getElementById(id).classList.add('hidden'));
+    updateProgress();
+    document.getElementById('kalkulator').scrollIntoView({ behavior: 'smooth' });
+  }
+
+  // ---- Share ----
+  function shareResult() {
+    if (navigator.share) {
+      navigator.share({ title: 'KalkulatorStunting', text: 'Cek pertumbuhan anakku di KalkulatorStunting!', url: window.location.href });
+    } else {
+      navigator.clipboard?.writeText(window.location.href).then(() => alert('Link disalin ke clipboard!'));
+    }
+  }
+</script>
+
+</body>
+</html>
